@@ -1208,6 +1208,10 @@ Score search(
             // Increase the reduction for non-PV nodes.
             r += !pv_node;
 
+            // Increase the reduction if we already raised alpha for this node. (We use the fact
+            // that we always have a bestmove if alpha was raised.)
+            r += bestmove != NO_MOVE;
+
             // Increase the reduction for cutNodes.
             r += cut_node;
 
