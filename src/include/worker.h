@@ -151,7 +151,6 @@ typedef struct WorkerPool {
     TranspositionTable tt;
     Timeman timeman;
 
-    u64 check_nodes;
     atomic_bool ponder;
     atomic_bool stop;
 } WorkerPool;

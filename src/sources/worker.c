@@ -237,7 +237,6 @@ void wpool_init(WorkerPool *wpool) {
     tt_init(&wpool->tt);
     tt_resize(&wpool->tt, 16, 1);
     memset(&wpool->root_board, 0, sizeof(Board));
-    wpool->check_nodes = 0;
     atomic_init(&wpool->ponder, false);
     atomic_init(&wpool->stop, false);
     wpool_resize(wpool, 1);
@@ -327,7 +326,6 @@ void wpool_wait_search_completion(WorkerPool *wpool) {
 }
 
 void wpool_init_new_search(WorkerPool *wpool) {
-    wpool->check_nodes = 1;
     tt_new_search(&wpool->tt);
 
     for (usize i = 0; i < wpool->worker_count; ++i) {
@@ -348,11 +346,9 @@ void wpool_wait_aux_workers(WorkerPool *wpool) {
 }
 
 void wpool_check_time(WorkerPool *wpool) {
-    if (--wpool->check_nodes > 0) {
+    if (atomic_load_explicit(&wpool->worker_list[0]->nodes, memory_order_relaxed) % 1024 != wpool->search_params.nodes % 1024) {
         return;
     }
-
-    wpool->check_nodes = wpool->timeman.delay_check_nodes;
 
     if (wpool->search_params.infinite || wpool_is_stopped(wpool)) {
         return;
