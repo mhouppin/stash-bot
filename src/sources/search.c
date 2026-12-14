@@ -1054,11 +1054,6 @@ Score search(
         }
     }
 
-    // Reduce depth if the node is absent from TT.
-    if (!root_node && !tt_found && depth >= 3) {
-        --depth;
-    }
-
     movepicker_init(&mp, false, board, worker, tt_move, ss);
 
     Boardstack stack;
@@ -1213,6 +1208,9 @@ Score search(
 
             // Increase the reduction if the TT move is non-quiet.
             r += tt_noisy;
+
+            // Increase the reduction if we don't have a TT entry for the node.
+            r += (!root_node && !tt_found);
 
             // Decrease the reduction if the move is a killer or countermove.
             r -= (currmove == mp.killer || currmove == mp.counter);
