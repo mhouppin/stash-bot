@@ -1217,11 +1217,13 @@ Score search(
             // Decrease the reduction if the move is a killer or countermove.
             r -= (currmove == mp.killer || currmove == mp.counter);
 
-            // Decrease the reduction if the move escapes a capture.
-            r -= is_quiet && !board_see_above(board, move_reverse(currmove), 0);
+            if (is_quiet) {
+                // Decrease the reduction if the move escapes a capture.
+                r -= !board_see_above(board, move_reverse(currmove), 0);
 
-            // Increase/decrease the reduction based on the move's history.
-            r -= (i16)i32_clamp(hist_score / 11601, -3, 3);
+                // Increase/decrease the reduction based on the move's history.
+                r -= (i16)i32_clamp(hist_score / 11601, -3, 3);
+            }
 
             // Clamp the reduction so that we don't extend the move or drop
             // immediately into qsearch.
